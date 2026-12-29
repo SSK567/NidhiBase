@@ -1,20 +1,11 @@
 [
   {
     "id": "ep1",
-    "title": "Ep 1: No-Cost EMI ka Asli Sach",
-    "category": "emi",
-    "tag": "EMI Trap",
-    "summary": "Processing fee aur GST kaise 0% EMI ko mehenga banate hain.",
+    "title": "Ep 1: How a 10% Step-Up SIP Doubles Your Wealth",
+    "tag": "Step-Up SIP",
+    "emoji": "📈",
+    "summary": "Aarav & Meera ki story — kaise har saal 10% SIP badhane se ₹1 Cr corpus ₹1.99 Cr ban jata hai aur 6% inflation ko beat karta hai.",
     "cover": "",
-    "pdf": "comics/ep1-emi.pdf"
-  },
-  {
-    "id": "ep2",
-    "title": "Ep 2: ₹30 Chai & UPI Leak",
-    "category": "upi",
-    "tag": "UPI Audit",
-    "summary": "Roz ke chhote spends saal bhar me kitna bada loss banate hain.",
-    "cover": "",
-    "pdf": "comics/ep2-upi.pdf"
+    "pdf": "comics/comicsep1-emi.pdf"
   }
 ]
