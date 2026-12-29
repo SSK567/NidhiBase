@@ -527,6 +527,69 @@ table.clean-table tr:last-child td { border-bottom: none; }
 @media all and (display-mode: standalone) {
   .topbar { padding-top: calc(12px + env(safe-area-inset-top, 0px)); }
 }
+
+/* Money Comics Section & PDF Reader Modal */
+.comics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+.comic-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.comic-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand);
+}
+.comic-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+}
+.comic-meta { padding: 12px 14px; }
+.comic-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  margin-bottom: 6px;
+}
+.comic-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 19, 24, 0.75);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.comic-modal.open { display: flex; }
+.comic-modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  max-width: 820px;
+  width: 100%;
+  padding: 16px 18px;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-md);
+}
 </style>
 </head>
 <body>
@@ -845,6 +908,9 @@ table.clean-table tr:last-child td { border-bottom: none; }
       <button class="nav-item" data-tab="advisor"><i data-lucide="compass"></i> Smart Advisor</button>
       <button class="nav-item" data-tab="wealthlab"><i data-lucide="flask-conical"></i> Wealth Lab <span class="nav-badge" style="background:var(--brand-soft);color:var(--brand);">OS</span></button>
       <button class="nav-item" data-tab="ai"><i data-lucide="cpu"></i> AI Strategist</button>
+
+      <div class="nav-group-label">Learn &amp; Fun</div>
+      <button class="nav-item" data-tab="comics"><i data-lucide="book-open-text"></i> Money Comics <span class="nav-badge" style="background:var(--brand-soft);color:var(--brand);">New</span></button>
 
       <div class="nav-group-label">App &amp; License</div>
       <button class="nav-item" data-tab="license"><i data-lucide="smartphone"></i> Get App &amp; Pro <span class="nav-badge" id="proNavBadge">₹20/yr</span></button>
@@ -2686,6 +2752,34 @@ table.clean-table tr:last-child td { border-bottom: none; }
           </div>
         </div>
       </section>
+
+      <!-- ==================== 13. MONEY COMICS (GITHUB PDF READER) ==================== -->
+      <section id="page-comics" class="page">
+        <div class="card">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div class="card-title"><i data-lucide="book-open-text"></i> Money Comics &amp; Visual Stories</div>
+            <button class="btn btn-sm" onclick="reloadComics()"><i data-lucide="refresh-cw"></i> Refresh</button>
+          </div>
+          <div style="margin-bottom:16px;">
+            <input type="text" id="comicSearchInput" placeholder="Search comics..." oninput="renderComics()" style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font-size:13px;" />
+          </div>
+          <div id="comicsGrid" class="comics-grid"></div>
+        </div>
+
+        <!-- Full-Screen PDF Comic Reader Modal -->
+        <div id="comicModal" class="comic-modal" onclick="if(event.target===this) closeComicModal()">
+          <div class="comic-modal-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+              <div>
+                <strong id="comicModalTitle" style="font-size:16px;"></strong>
+                <span class="tag tag-info" id="comicModalTag" style="margin-left:8px;"></span>
+              </div>
+              <button class="btn btn-sm" onclick="closeComicModal()">✕ Close</button>
+            </div>
+            <div id="comicModalBody"></div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 </div>
@@ -2948,6 +3042,7 @@ const PAGE_TITLES = {
   accounts: 'Accounts & Cards', bills: 'Bills & Subscriptions',
   savings: 'Savings & Goals', emi: 'EMI & Debt Planner', market: 'Market & Assets',
   tax: 'Tax, FIRE & Family Vault', corporate: 'Corporate Hub', advisor: 'Smart Advisor', wealthlab: 'Wealth Lab', ai: 'AI Strategist',
+  comics: 'Money Comics & Stories',
   license: 'Get App & Pro (₹20/yr)'
 };
 
@@ -2973,6 +3068,7 @@ document.querySelectorAll('.nav-item').forEach(btn => {
     if (id === 'corporate') renderReimbursements();
     if (id === 'wealthlab') { runMonteCarlo(); runWarRoom(); }
     if (id === 'ai' && window.NBChart) window.NBChart.ensureRendered();
+    if (id === 'comics') renderComics();
     if (id === 'license') renderLicensePage();
     document.querySelectorAll('.mbn-item').forEach(m => m.classList.toggle('active', m.dataset.mtab === id));
   });
@@ -5617,17 +5713,17 @@ const I18N = {
   en: {
     dashboard: 'Dashboard', khata: 'Khata Book', udhaar: 'Len-Den / Udhaar', accounts: 'Accounts & Cards',
     bills: 'Bills & Subscriptions', savings: 'Savings & Goals', emi: 'EMI & Debt', market: 'Market & Assets',
-    tax: 'Tax, FIRE & Vault', corporate: 'Corporate Hub', advisor: 'Smart Advisor', wealthlab: 'Wealth Lab', ai: 'AI Strategist', license: 'Get App & Pro'
+    tax: 'Tax, FIRE & Vault', corporate: 'Corporate Hub', advisor: 'Smart Advisor', wealthlab: 'Wealth Lab', ai: 'AI Strategist', comics: 'Money Comics', license: 'Get App & Pro'
   },
   hi: {
     dashboard: 'डैशबोर्ड', khata: 'खाता बुक', udhaar: 'लेन-देन / उधार', accounts: 'अकाउंट और कार्ड',
     bills: 'बिल और सब्सक्रिप्शन', savings: 'बचत और लक्ष्य', emi: 'EMI और कर्ज', market: 'मार्केट और निवेश',
-    tax: 'टैक्स, FIRE और वॉल्ट', corporate: 'कॉर्पोरेट हब', advisor: 'स्मार्ट सलाहकार', wealthlab: 'वेल्थ लैब', ai: 'AI रणनीतिकार', license: 'ऐप और प्रो'
+    tax: 'टैक्स, FIRE और वॉल्ट', corporate: 'कॉर्पोरेट हब', advisor: 'स्मार्ट सलाहकार', wealthlab: 'वेल्थ लैब', ai: 'AI रणनीतिकार', comics: 'मनी कॉमिक्स', license: 'ऐप और प्रो'
   },
   mr: {
     dashboard: 'डॅशबोर्ड', khata: 'खाते बुक', udhaar: 'देणे-घेणे / उधार', accounts: 'खाती आणि कार्ड्स',
     bills: 'बिले आणि सबस्क्रिप्शन', savings: 'बचत आणि ध्येये', emi: 'EMI आणि कर्ज', market: 'मार्केट आणि गुंतवणूक',
-    tax: 'कर, FIRE आणि व्हॉल्ट', corporate: 'कॉर्पोरेट हब', advisor: 'स्मार्ट सल्लागार', wealthlab: 'वेल्थ लॅब', ai: 'AI रणनीतीकार', license: 'अ‍ॅप आणि प्रो'
+    tax: 'कर, FIRE आणि व्हॉल्ट', corporate: 'कॉर्पोरेट हब', advisor: 'स्मार्ट सल्लागार', wealthlab: 'वेल्थ लॅब', ai: 'AI रणनीतीकार', comics: 'मनी कॉमिक्स', license: 'अ‍ॅप आणि प्रो'
   }
 };
 
@@ -6041,7 +6137,7 @@ function evaluateCmdPalette() {
     ['emi', 'emi'], ['debt', 'emi'], ['market', 'market'], ['stock', 'market'], ['tax', 'tax'],
     ['corporate', 'corporate'], ['offer', 'corporate'], ['hra', 'corporate'], ['fnf', 'corporate'],
     ['advisor', 'advisor'], ['wealth', 'wealthlab'], ['monte', 'wealthlab'], ['war', 'wealthlab'],
-    ['ai', 'ai'], ['app', 'license']
+    ['ai', 'ai'], ['comic', 'comics'], ['story', 'comics'], ['app', 'license']
   ];
   const hit = navMap.find(([k]) => low.includes(k));
   if (hit) {
@@ -7163,6 +7259,102 @@ document.addEventListener('DOMContentLoaded', () => {
     renderLicensePage();
   });
 })();
+</script>
+
+<!-- ===================== GITHUB REPO PDF COMICS ENGINE ===================== -->
+<script>
+'use strict';
+
+let COMICS_CACHE = [];
+
+function getComicPdfEmbedUrl(pdfPath) {
+  const driveMatch = String(pdfPath || '').match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (driveMatch) {
+    return 'https://drive.google.com/file/d/' + driveMatch[1] + '/preview';
+  }
+  const fullPdfUrl = new URL(pdfPath, window.location.href).href;
+  return 'https://docs.google.com/gview?embedded=true&url=' + encodeURIComponent(fullPdfUrl);
+}
+
+async function reloadComics() {
+  COMICS_CACHE = [];
+  await renderComics();
+}
+window.reloadComics = reloadComics;
+
+async function renderComics() {
+  const grid = document.getElementById('comicsGrid');
+  if (!grid) return;
+
+  if (!COMICS_CACHE.length) {
+    grid.innerHTML = '<p class="text-muted">Loading comics...</p>';
+    try {
+      const res = await fetch('comics/comics.json?v=' + Date.now());
+      if (!res.ok) throw new Error('Not found');
+      const data = await res.json();
+      COMICS_CACHE = Array.isArray(data) ? data : [];
+    } catch (err) {
+      grid.innerHTML = '<p class="text-muted">No comics available yet.</p>';
+      return;
+    }
+  }
+
+  const q = (document.getElementById('comicSearchInput')?.value || '').toLowerCase().trim();
+  const list = COMICS_CACHE.filter(c => {
+    if (!q) return true;
+    return (
+      String(c.title || '').toLowerCase().includes(q) ||
+      String(c.summary || '').toLowerCase().includes(q) ||
+      String(c.tag || '').toLowerCase().includes(q)
+    );
+  });
+
+  if (!list.length) {
+    grid.innerHTML = '<p class="text-muted">No comics available yet.</p>';
+    return;
+  }
+
+  grid.innerHTML = list.map(c =>
+    '<div class="comic-card" onclick="openPdfComic(\'' + esc(c.id) + '\')">' +
+    (c.cover
+      ? '<img class="comic-thumb" src="' + esc(c.cover) + '" alt="' + esc(c.title) + '" loading="lazy" />'
+      : '<div class="comic-thumb">' + esc(c.emoji || '📖') + '</div>') +
+    '<div class="comic-meta">' +
+    (c.tag ? '<span class="comic-tag">' + esc(c.tag) + '</span>' : '') +
+    '<div style="font-weight:600;font-size:14px;margin-bottom:4px;">' + esc(c.title) + '</div>' +
+    '<div class="text-muted" style="font-size:12px;">' + esc(c.summary || 'Tap to read PDF') + '</div>' +
+    '</div></div>'
+  ).join('');
+  if (window.lucide) lucide.createIcons();
+}
+window.renderComics = renderComics;
+
+function openPdfComic(id) {
+  const comic = COMICS_CACHE.find(c => String(c.id) === String(id));
+  if (!comic) return;
+
+  const isLocalFile = window.location.protocol === 'file:' || String(comic.pdf).startsWith('blob:');
+  const embedUrl = isLocalFile ? comic.pdf : getComicPdfEmbedUrl(comic.pdf);
+
+  document.getElementById('comicModalTitle').textContent = comic.title || 'Money Comic';
+  document.getElementById('comicModalTag').textContent = comic.tag || 'PDF';
+  document.getElementById('comicModalBody').innerHTML =
+    '<iframe src="' + esc(embedUrl) + '" style="width:100%;height:72vh;border:1px solid var(--border);border-radius:10px;background:#fff;" allow="autoplay"></iframe>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;">' +
+    '<span class="card-sub">' + esc(comic.summary || '') + '</span>' +
+    '<a href="' + esc(comic.pdf) + '" target="_blank" rel="noopener" class="btn btn-sm btn-primary">Open / Download PDF ↗</a>' +
+    '</div>';
+  document.getElementById('comicModal').classList.add('open');
+}
+window.openPdfComic = openPdfComic;
+
+function closeComicModal() {
+  const m = document.getElementById('comicModal');
+  if (m) m.classList.remove('open');
+  const b = document.getElementById('comicModalBody');
+  if (b) b.innerHTML = '';
+}
+window.closeComicModal = closeComicModal;
 </script>
 </body>
 </html>
