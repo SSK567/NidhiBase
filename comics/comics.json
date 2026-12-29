@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ep1",
+    "title": "Ep 1: No-Cost EMI ka Asli Sach",
+    "category": "emi",
+    "tag": "EMI Trap",
+    "summary": "Processing fee aur GST kaise 0% EMI ko mehenga banate hain.",
+    "cover": "",
+    "pdf": "comics/ep1-emi.pdf"
+  },
+  {
+    "id": "ep2",
+    "title": "Ep 2: ₹30 Chai & UPI Leak",
+    "category": "upi",
+    "tag": "UPI Audit",
+    "summary": "Roz ke chhote spends saal bhar me kitna bada loss banate hain.",
+    "cover": "",
+    "pdf": "comics/ep2-upi.pdf"
+  }
+]
